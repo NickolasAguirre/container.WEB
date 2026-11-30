@@ -3,7 +3,7 @@ import { AuthSession } from '../../domain/models/auth.models';
 import { SessionService } from './session.service';
 
 describe('SessionService', () => {
-  const session: AuthSession = { token: 'token-1', user: { id: 'u1', name: 'Ana Ruiz', email: 'ana@example.com' } };
+  const session: AuthSession = { token: 'token-1', user: { id: 'u1', name: 'Ana Ruiz', email: 'ana@example.com' }, tenantCode: 'default', modules: ['bot'] };
 
   beforeEach(() => {
     localStorage.clear();

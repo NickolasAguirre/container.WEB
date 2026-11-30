@@ -43,7 +43,7 @@ describe('OptionMenuService', () => {
   });
 
   it("loads the signed-in user's menu tree", async () => {
-    TestBed.inject(SessionService).start({ token: 't', user: { id: 'u-1', name: 'Ada', email: 'ada@x.com' } }, false);
+    TestBed.inject(SessionService).start({ token: 't', user: { id: 'u-1', name: 'Ada', email: 'ada@x.com' }, tenantCode: 'default', modules: ['bot'] }, false);
     const service = TestBed.inject(OptionMenuService);
     TestBed.tick();
 

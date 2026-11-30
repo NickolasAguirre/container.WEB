@@ -3,8 +3,15 @@ import { email, form, FormField, required, submit } from '@angular/forms/signals
 import { Router, RouterLink } from '@angular/router';
 import { safeReturnUrl } from '../../core/services/auth/auth.guard';
 import { AuthService } from '../../core/services/auth/auth.service';
-import { InvalidCredentialsError } from '../../core/domain/ports/auth-api.port';
+import { InvalidCredentialsError, TenantMismatchError, TenantUnavailableError } from '../../core/domain/ports/auth-api.port';
 import { AuthCard } from './auth-card';
+
+function failureMessage(error: unknown): string {
+  if (error instanceof InvalidCredentialsError) return 'El correo o la contraseña no son correctos.';
+  if (error instanceof TenantUnavailableError) return 'Esta cuenta no está disponible por ahora. Contacta a tu proveedor.';
+  if (error instanceof TenantMismatchError) return 'Tu usuario no pertenece a este sitio.';
+  return 'No pudimos iniciar sesión. Inténtalo de nuevo.';
+}
 
 @Component({
   selector: 'app-login-page',
@@ -122,11 +129,7 @@ export class LoginPage {
         await this.auth.login({ email: address, password }, remember);
         await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
       } catch (error) {
-        this.failure.set(
-          error instanceof InvalidCredentialsError
-            ? 'El correo o la contraseña no son correctos.'
-            : 'No pudimos iniciar sesión. Inténtalo de nuevo.',
-        );
+        this.failure.set(failureMessage(error));
       } finally {
         this.submitting.set(false);
       }

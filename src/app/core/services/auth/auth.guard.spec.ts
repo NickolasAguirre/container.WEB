@@ -15,7 +15,7 @@ describe('route guards', () => {
   }
 
   function signIn(): void {
-    TestBed.inject(SessionService).start({ token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' } }, false);
+    TestBed.inject(SessionService).start({ token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' }, tenantCode: 'default', modules: ['bot'] }, false);
   }
 
   it('authGuard sends signed-out visitors to the login with the page they wanted', () => {

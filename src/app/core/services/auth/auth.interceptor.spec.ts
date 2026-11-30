@@ -13,7 +13,7 @@ describe('authInterceptor', () => {
       providers: [provideRouter([]), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
     });
     const session = TestBed.inject(SessionService);
-    session.start({ token: 'abc123', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' } }, false);
+    session.start({ token: 'abc123', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' }, tenantCode: 'default', modules: ['bot'] }, false);
     return { session, http: TestBed.inject(HttpClient), controller: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
   }
 

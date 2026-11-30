@@ -2,7 +2,7 @@
 
 /* Tailwind only emits the classes it finds in the files it scans: also scan the federated remote's sources. */
 @source "../../../what-app/whatsapp-chat-bot-WEB/src";
-
+@source "../../../repair-driven/repair-driven-WEB/src";
 /*
  * Design tokens. One accent (muted green), one cool-green neutral family.
  * Radius rule: containers rounded-xl (12px), controls rounded-lg (8px), avatars rounded-xl.

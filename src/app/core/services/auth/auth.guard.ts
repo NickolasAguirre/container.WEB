@@ -1,11 +1,17 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { TenantService } from '../tenant/tenant.service';
 import { SessionService } from './session.service';
 
-/** Sends signed-out visitors to the login page, remembering where they were going. */
+/**
+ * Sends signed-out visitors to the login page, remembering where they were going. A session whose tenant is not
+ * the one of this host (stale or copied storage) is ended: the host decides the tenant, never the stored session.
+ */
 export const authGuard: CanActivateFn = (_route, state) => {
   const session = inject(SessionService);
+  const tenant = inject(TenantService);
   const router = inject(Router);
+  if (session.isAuthenticated() && tenant.isResolved() && session.tenantCode() !== tenant.code()) session.end();
   return session.isAuthenticated() || router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 

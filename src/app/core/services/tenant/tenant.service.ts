@@ -1,15 +1,21 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
 import { Service, computed, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { API_URL } from '../../config/api-url';
 import { DEFAULT_TENANT, Tenant } from '../../domain/models/tenant.models';
+import { isTenantCode } from './tenant-code';
+import { slugFromHostname } from './tenant-slug';
 import { brandCss, isHexColor, safeLogoUrl } from './tenant-theme';
 
 const STYLE_ID = 'tenant-theme';
 const LOAD_TIMEOUT_MS = 2500;
 
-/** The company branding (name, logo, colors). Falls back to the defaults if the API cannot be reached. */
+/**
+ * The company the page belongs to: its subdomain (`slug`) picks the tenant and `GET /tenant?slug=` gives its
+ * branding. Falls back to the defaults if the API cannot be reached. Nothing is persisted: after login the
+ * tenant that counts is the one in the token.
+ */
 @Service()
 export class TenantService {
   private readonly http = inject(HttpClient);
@@ -17,25 +23,44 @@ export class TenantService {
   private readonly document = inject(DOCUMENT);
 
   private readonly current = signal<Tenant>(DEFAULT_TENANT);
+  private readonly resolved = signal(false);
+  private readonly missing = signal(false);
 
   readonly tenant = this.current.asReadonly();
+  /** The tenant identifier the API gave for this host; the defaults' one while it has not answered. */
+  readonly code = computed(() => this.current().code);
   readonly systemName = computed(() => this.current().systemName);
   readonly companyName = computed(() => this.current().companyName);
   readonly logoUrl = computed(() => safeLogoUrl(this.current().logoUrl));
+  /** The subdomain the page was opened on, or null on a bare host (localhost, an IP). */
+  readonly slug = signal<string | null>(slugFromHostname(this.document.location?.hostname ?? ''));
+  /** True once the API identified the tenant of this host (so its `code` can be trusted, not just a fallback). */
+  readonly isResolved = this.resolved.asReadonly();
+  /** True when the API says no tenant owns this subdomain. */
+  readonly notFound = this.missing.asReadonly();
 
   /** Loads the tenant and applies its colors. Never rejects: a failure leaves the defaults in place. */
   async load(): Promise<void> {
+    const slug = this.slug();
+    this.resolved.set(false);
+    this.missing.set(false);
     try {
-      const loaded = await firstValueFrom(this.http.get<Tenant>(`${this.apiUrl}/tenant`).pipe(timeout(LOAD_TIMEOUT_MS)));
+      const loaded = await firstValueFrom(
+        this.http.get<Tenant>(`${this.apiUrl}/tenant`, { params: slug ? { slug } : {} }).pipe(timeout(LOAD_TIMEOUT_MS)),
+      );
+      if (!isTenantCode(loaded.code)) throw new Error('The tenant has no valid code');
       this.current.set({
+        code: loaded.code,
         companyName: loaded.companyName || DEFAULT_TENANT.companyName,
         systemName: loaded.systemName || DEFAULT_TENANT.systemName,
         logoUrl: loaded.logoUrl ?? null,
         primaryColor: isHexColor(loaded.primaryColor) ? loaded.primaryColor : DEFAULT_TENANT.primaryColor,
         secondaryColor: isHexColor(loaded.secondaryColor) ? loaded.secondaryColor : DEFAULT_TENANT.secondaryColor,
       });
-    } catch {
+      this.resolved.set(true);
+    } catch (error) {
       this.current.set(DEFAULT_TENANT);
+      this.missing.set(error instanceof HttpErrorResponse && error.status === 404);
     }
     this.applyColors();
   }

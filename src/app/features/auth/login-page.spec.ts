@@ -6,7 +6,7 @@ import { AuthApi, InvalidCredentialsError } from '../../core/domain/ports/auth-a
 import { LoginPage } from './login-page';
 
 describe('LoginPage', () => {
-  const session = { token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' } };
+  const session = { token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' }, tenantCode: 'default', modules: ['bot'] };
 
   function setup(login = vi.fn(() => of(session))) {
     localStorage.clear();

@@ -2,7 +2,8 @@ import { Service, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, firstValueFrom, of, tap } from 'rxjs';
 import { LoginCredentials } from '../../domain/models/auth.models';
-import { AuthApi } from '../../domain/ports/auth-api.port';
+import { AuthApi, TenantMismatchError } from '../../domain/ports/auth-api.port';
+import { TenantService } from '../tenant/tenant.service';
 import { SessionService } from './session.service';
 
 @Service()
@@ -10,10 +11,17 @@ export class AuthService {
   private readonly api = inject(AuthApi);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly tenant = inject(TenantService);
 
-  /** Rejects with `InvalidCredentialsError` (or the transport error) when the sign-in fails. */
+  /**
+   * Signs in on the tenant of the page's subdomain. Rejects with `InvalidCredentialsError`, `TenantUnavailableError`
+   * (the tenant is not operating), `TenantMismatchError` (the token is for another tenant) or the transport error.
+   */
   async login(credentials: LoginCredentials, remember: boolean): Promise<void> {
-    const session = await firstValueFrom(this.api.login(credentials));
+    const slug = this.tenant.slug();
+    const session = await firstValueFrom(this.api.login(slug ? { ...credentials, tenant: slug } : credentials));
+    // The host decides which tenant this page is for; a token for another one is never kept.
+    if (this.tenant.isResolved() && session.tenantCode !== this.tenant.code()) throw new TenantMismatchError();
     this.session.start(session, remember);
   }
 

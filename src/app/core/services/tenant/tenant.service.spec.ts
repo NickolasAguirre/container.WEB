@@ -6,6 +6,7 @@ import { TenantService } from './tenant.service';
 
 const URL = 'http://localhost:3000/tenant';
 const BRAND = {
+  code: 'acme',
   companyName: 'Acme S.A.',
   systemName: 'Acme Panel',
   logoUrl: 'https://acme.test/logo.png',
@@ -25,6 +26,7 @@ describe('TenantService', () => {
 
   afterEach(() => {
     document.getElementById('tenant-theme')?.remove();
+    localStorage.removeItem('container.tenantCode');
     http.verify();
   });
 
@@ -81,5 +83,43 @@ describe('TenantService', () => {
     }
     expect(document.querySelectorAll('#tenant-theme')).toHaveLength(1);
     expect(style()).toContain('--primary: #334455');
+  });
+  it('exposes the code the API gave and marks the tenant as resolved', async () => {
+    const loaded = service.load();
+    http.expectOne(URL).flush(BRAND);
+    await loaded;
+
+    expect(service.code()).toBe('acme');
+    expect(service.isResolved()).toBe(true);
+    expect(service.notFound()).toBe(false);
+    expect(localStorage.getItem('container.tenantCode')).toBeNull();
+  });
+
+  it('asks for the tenant of the subdomain', async () => {
+    service.slug.set('acme');
+    const loaded = service.load();
+    http.expectOne(`${URL}?slug=acme`).flush(BRAND);
+    await loaded;
+    expect(service.isResolved()).toBe(true);
+  });
+
+  it('reports an unknown subdomain (404) and keeps the defaults', async () => {
+    service.slug.set('nadie');
+    const loaded = service.load();
+    http.expectOne(`${URL}?slug=nadie`).flush('', { status: 404, statusText: 'Not Found' });
+    await loaded;
+
+    expect(service.notFound()).toBe(true);
+    expect(service.isResolved()).toBe(false);
+    expect(service.code()).toBe(DEFAULT_TENANT.code);
+  });
+
+  it('does not trust a response with an invalid code', async () => {
+    const loaded = service.load();
+    http.expectOne(URL).flush({ ...BRAND, code: 'ACME' });
+    await loaded;
+
+    expect(service.isResolved()).toBe(false);
+    expect(service.code()).toBe(DEFAULT_TENANT.code);
   });
 });

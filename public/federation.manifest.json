@@ -1,3 +1,5 @@
 {
-  "whatsapp-chat-bot-WEB": "http://localhost:4201/remoteEntry.json"
+  "whatsapp-chat-bot-WEB": "http://localhost:4201/remoteEntry.json",
+  "repair-driven-WEB": "http://localhost:4202/remoteEntry.json"
+
 }

@@ -14,7 +14,7 @@ describe('UserMenu', () => {
       providers: [provideRouter([]), { provide: AuthApi, useValue: { login: vi.fn(), logout, requestPasswordReset: vi.fn() } }],
     });
     const session = TestBed.inject(SessionService);
-    session.start({ token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' } }, false);
+    session.start({ token: 't', user: { id: '1', name: 'Ana Ruiz', email: 'ana@example.com' }, tenantCode: 'default', modules: ['bot'] }, false);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(UserMenu);
     return { fixture, element: fixture.nativeElement as HTMLElement, session, logout, navigate };

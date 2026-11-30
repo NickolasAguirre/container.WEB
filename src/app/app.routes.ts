@@ -1,22 +1,8 @@
-import { loadRemoteModule } from '@angular-architects/native-federation';
 import { Routes } from '@angular/router';
+import { BUSINESS_MODULES } from './core/modules/module-registry';
+import { homeRedirect, moduleEnabled } from './core/modules/module.guards';
 import { authGuard, guestGuard } from './core/services/auth/auth.guard';
 import { Shell } from './layout/shell';
-
-/**
- * Routes of the federated business module. If it cannot be loaded (server down, network), the shell
- * stays usable and shows an explanation instead of a blank page.
- */
-const loadBusinessModule = () =>
-  loadRemoteModule('whatsapp-chat-bot-WEB', './Routes')
-    .then((module) => module.routes as Routes)
-    .catch((): Routes => [
-      {
-        path: '**',
-        title: 'Sección no disponible',
-        loadComponent: () => import('./features/remote-unavailable-page').then((m) => m.RemoteUnavailablePage),
-      },
-    ]);
 
 export const routes: Routes = [
   {
@@ -36,7 +22,7 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '', pathMatch: 'full', canActivate: [homeRedirect], children: [] },
       {
         path: 'seguridad',
         children: [
@@ -68,7 +54,8 @@ export const routes: Routes = [
           },
         ],
       },
-      { path: '', loadChildren: loadBusinessModule },
+      // Each business module is mounted only for tenants that have it enabled.
+      ...BUSINESS_MODULES.map((module) => ({ path: '', canMatch: [moduleEnabled(module.code)], loadChildren: module.load })),
       {
         path: '**',
         title: 'No encontrado',
