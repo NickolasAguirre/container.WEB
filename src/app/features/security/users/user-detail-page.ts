@@ -24,6 +24,7 @@ const EMPTY: UserForm = { email: '', password: '', active: true };
 @Component({
   selector: 'app-user-detail-page',
   imports: [PageHeader, RouterLink, FormField, OptionTreePicker, NgTemplateOutlet],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header [title]="isNew() ? 'Nuevo usuario' : 'Editar usuario'" />
     <a routerLink="/seguridad/usuarios" class="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">

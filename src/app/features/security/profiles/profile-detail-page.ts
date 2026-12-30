@@ -15,6 +15,7 @@ const EMPTY: ProfileInput = { name: '', description: '', active: true };
 @Component({
   selector: 'app-profile-detail-page',
   imports: [PageHeader, RouterLink, FormField, OptionTreePicker],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header [title]="isNew() ? 'Nuevo perfil' : 'Editar perfil'" />
     <a routerLink="/seguridad/perfiles" class="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">

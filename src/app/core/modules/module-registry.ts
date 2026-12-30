@@ -52,4 +52,6 @@ const businessModule = (module: Omit<BusinessModule, 'load'> & { remote: string 
  */
 export const BUSINESS_MODULES: readonly BusinessModule[] = [
   businessModule({ code: 'bot', home: '/whatsapp/dashboard', prefix: 'whatsapp', remote: 'whatsapp-chat-bot-WEB' }),
-  businessModule({ code: 'celulares', home: '/taller/inicio', prefix: 'taller', remote: 'repair-driven-WEB' }),];
+  businessModule({ code: 'celulares', home: '/taller/inicio', prefix: 'taller', remote: 'repair-driven-WEB' }),
+  businessModule({ code: 'cash', home: '/caja/actual', prefix: 'caja', remote: 'cash-WEB' }),
+];

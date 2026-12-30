@@ -19,13 +19,25 @@ describe('tenant-theme', () => {
 
     it('picks light text on a dark color and dark text on a light one', () => {
       expect(readableOn('#0b1f3a')).toBe('#ffffff');
-      expect(readableOn('#f5e663')).toBe('#06231a');
+      expect(readableOn('#f5e663')).toBe('#101828');
     });
 
     it('always reaches 4.5:1 for the extreme colors', () => {
       for (const color of ['#000000', '#ffffff']) {
         expect(contrastRatio(color, readableOn(color))).toBeGreaterThanOrEqual(4.5);
       }
+    });
+  });
+
+  describe('brandCss secondary', () => {
+    it('adds the secondary tokens and tints the borders when a secondary color is given', () => {
+      const css = brandCss('#1F6F50', '#AA3300');
+      expect(css).toContain('--secondary: #aa3300');
+      expect(css).toContain('--line:');
+    });
+
+    it('ignores an invalid secondary color', () => {
+      expect(brandCss('#1F6F50', 'red')).not.toContain('--secondary');
     });
   });
 

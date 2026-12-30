@@ -16,7 +16,7 @@ import { ThemeService } from './theme.service';
         (click)="theme.set('light')"
       >
         <app-icon name="sun" size="size-4" />
-        <span class="hidden sm:inline">Claro</span>
+        <span class="hidden sm:inline md:hidden lg:inline">Claro</span>
       </button>
       <button
         type="button"
@@ -27,7 +27,7 @@ import { ThemeService } from './theme.service';
         (click)="theme.set('dark')"
       >
         <app-icon name="moon" size="size-4" />
-        <span class="hidden sm:inline">Oscuro</span>
+        <span class="hidden sm:inline md:hidden lg:inline">Oscuro</span>
       </button>
     </div>
   `,

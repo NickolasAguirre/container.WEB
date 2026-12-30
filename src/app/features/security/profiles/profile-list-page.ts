@@ -11,6 +11,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../shared/ui';
 @Component({
   selector: 'app-profile-list-page',
   imports: [PageHeader, RouterLink, Icon, ConfirmDialog],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header title="Perfiles" subtitle="Un perfil agrupa las opciones de menú que ve un usuario." />
 
@@ -33,9 +34,9 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../shared/ui';
       <p class="rounded-xl bg-surface p-6 text-muted shadow-panel">Todavía no hay perfiles. Crea el primero.</p>
     } @else {
       <div class="overflow-x-auto rounded-xl bg-surface shadow-panel">
-        <table class="w-full text-left">
+        <table class="w-full text-left max-md:block">
           <caption class="sr-only">Perfiles</caption>
-          <thead class="border-b border-line text-sm text-muted">
+          <thead class="border-b border-line text-sm text-muted max-md:sr-only">
             <tr>
               <th scope="col" class="px-4 py-3 font-medium">Nombre</th>
               <th scope="col" class="px-4 py-3 font-medium">Descripción</th>
@@ -43,14 +44,14 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../shared/ui';
               <th scope="col" class="px-4 py-3 text-right font-medium">Acciones</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="max-md:block">
             @for (profile of service.profiles.value(); track profile.id) {
-              <tr class="border-b border-line last:border-0">
-                <th scope="row" class="px-4 py-3 font-medium">{{ profile.name }}</th>
-                <td class="px-4 py-3 text-muted">{{ profile.description }}</td>
-                <td class="px-4 py-3">{{ profile.active ? 'Activo' : 'Inactivo' }}</td>
-                <td class="px-4 py-3">
-                  <div class="flex justify-end gap-2">
+              <tr class="border-b border-line last:border-0 max-md:flex max-md:flex-col max-md:gap-1 max-md:p-4">
+                <th scope="row" class="px-4 py-3 text-left font-medium max-md:px-0 max-md:py-0">{{ profile.name }}</th>
+                <td class="px-4 py-3 text-muted max-md:px-0 max-md:py-0">{{ profile.description }}</td>
+                <td class="px-4 py-3 max-md:px-0 max-md:py-0">{{ profile.active ? 'Activo' : 'Inactivo' }}</td>
+                <td class="px-4 py-3 max-md:px-0 max-md:pt-2 max-md:pb-0">
+                  <div class="flex justify-end gap-2 max-md:justify-start">
                     <a [routerLink]="[profile.id]" [class]="secondary" [attr.aria-label]="'Editar ' + profile.name">
                       <app-icon name="pencil" /> Editar
                     </a>

@@ -27,6 +27,7 @@ const EMPTY: OptionForm = { title: '', description: '', routeUrl: '', icon: 'fil
 @Component({
   selector: 'app-option-menu-page',
   imports: [PageHeader, FormField, Icon, NgTemplateOutlet, ConfirmDialog],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header
       title="Opciones de menú"

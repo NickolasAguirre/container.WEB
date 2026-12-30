@@ -65,6 +65,28 @@ export class TenantService {
     this.applyColors();
   }
 
+  /** Guarda los colores de marca (principal y secundario) del negocio de la sesión y los aplica de inmediato. Rechaza si la API no los acepta. */
+  async saveBrandColors(colors: { primaryColor: string; secondaryColor: string }): Promise<void> {
+    const { primaryColor, secondaryColor } = colors;
+    if (!isHexColor(primaryColor) || !isHexColor(secondaryColor)) throw new Error('El color debe ser #RRGGBB');
+    const saved = await firstValueFrom(this.http.patch<Tenant>(`${this.apiUrl}/tenant/brand`, { primaryColor, secondaryColor }));
+    this.current.update((tenant) => ({
+      ...tenant,
+      primaryColor: isHexColor(saved.primaryColor) ? saved.primaryColor : primaryColor,
+      secondaryColor: isHexColor(saved.secondaryColor) ? saved.secondaryColor : secondaryColor,
+    }));
+    this.applyColors();
+  }
+
+  /** Vista previa de los colores sin guardarlos (`null` quita la vista previa y vuelve a los del negocio). */
+  previewBrandColors(colors: { primaryColor: string; secondaryColor: string } | null): void {
+    const { primaryColor, secondaryColor } = this.current();
+    const primary = colors !== null && isHexColor(colors.primaryColor) ? colors.primaryColor : primaryColor;
+    const secondary = colors !== null && isHexColor(colors.secondaryColor) ? colors.secondaryColor : secondaryColor;
+    const style = this.document.getElementById(STYLE_ID);
+    if (style) style.textContent = brandCss(primary, secondary);
+  }
+
   private applyColors(): void {
     let style = this.document.getElementById(STYLE_ID);
     if (!style) {
@@ -72,6 +94,6 @@ export class TenantService {
       style.id = STYLE_ID;
       this.document.head.appendChild(style);
     }
-    style.textContent = brandCss(this.current().primaryColor);
+    style.textContent = brandCss(this.current().primaryColor, this.current().secondaryColor);
   }
 }

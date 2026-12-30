@@ -114,6 +114,37 @@ describe('TenantService', () => {
     expect(service.code()).toBe(DEFAULT_TENANT.code);
   });
 
+  it('saves both brand colors with PATCH and repaints', async () => {
+    const saved = service.saveBrandColors({ primaryColor: '#aabbcc', secondaryColor: '#ddeeff' });
+    const request = http.expectOne(`${URL}/brand`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ primaryColor: '#aabbcc', secondaryColor: '#ddeeff' });
+    request.flush({ ...BRAND, primaryColor: '#aabbcc', secondaryColor: '#ddeeff' });
+    await saved;
+
+    expect(service.tenant().primaryColor).toBe('#aabbcc');
+    expect(service.tenant().secondaryColor).toBe('#ddeeff');
+    expect(style()).toContain('#aabbcc');
+    expect(style()).toContain('--secondary');
+  });
+
+  it('does not send an invalid brand color', async () => {
+    await expect(service.saveBrandColors({ primaryColor: 'red', secondaryColor: '#ddeeff' })).rejects.toThrow();
+    await expect(service.saveBrandColors({ primaryColor: '#aabbcc', secondaryColor: 'red' })).rejects.toThrow();
+  });
+
+  it('previews a color without saving it and restores the saved one', async () => {
+    const loaded = service.load();
+    http.expectOne(URL).flush(BRAND);
+    await loaded;
+
+    service.previewBrandColors({ primaryColor: '#aabbcc', secondaryColor: '#ddeeff' });
+    expect(style()).toContain('#aabbcc');
+    expect(service.tenant().primaryColor).toBe('#112233');
+    service.previewBrandColors(null);
+    expect(style()).toContain('#112233');
+  });
+
   it('does not trust a response with an invalid code', async () => {
     const loaded = service.load();
     http.expectOne(URL).flush({ ...BRAND, code: 'ACME' });

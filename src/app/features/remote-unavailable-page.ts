@@ -5,6 +5,7 @@ import { PageHeader } from '../shared/page-header';
 @Component({
   selector: 'app-remote-unavailable-page',
   imports: [PageHeader],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header
       title="Esta sección no está disponible"

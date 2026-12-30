@@ -6,7 +6,7 @@ import { Icon } from '../shared/icon';
 import { NavLink, toNavLinks } from './nav-links';
 
 const ITEM =
-  "relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 font-medium text-muted transition duration-200 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:origin-center before:scale-y-0 before:rounded-full before:bg-primary before:transition-transform before:duration-300 before:ease-out before:content-[''] hover:bg-primary-soft hover:text-fg active:scale-[0.98]";
+  "relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 font-bold text-muted transition duration-200 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:origin-center before:scale-y-0 before:rounded-full before:bg-primary before:transition-transform before:duration-300 before:ease-out before:content-[''] hover:bg-primary-soft hover:text-fg active:scale-[0.98]";
 
 @Component({
   selector: 'app-nav-list',

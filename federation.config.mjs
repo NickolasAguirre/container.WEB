@@ -24,6 +24,13 @@ export default withNativeFederation({
     ...shareAngularLocales(['es']),
   },
 
+  // Librería propia del host que comparten los remotos (contrato de Sucursal). El alias vive en tsconfig.json `paths`; la
+  // versión sale de src/campus-lib/package.json y, con strictVersion, un remoto con otra versión mayor no enlaza con ella.
+  // Cada remoto debe declarar EXACTAMENTE lo mismo (ver AGENTS.md), o habría dos copias y `inject(CampusContext)` daría null.
+  // OJO: la forma con configuración es `[[claves], config]`; la clave va en un ARRAY. Con un string suelto (`['@container/campus', {...}]`)
+  // Native Federation itera sus letras y no comparte nada (el remoto empaqueta su propia copia y `inject(CampusContext)` da null).
+  sharedMappings: [[['@container/campus'], { singleton: true, strictVersion: true, requiredVersion: { version: 'auto', range: '^' } }]],
+
   skip: [
     'rxjs/ajax',
     'rxjs/fetch',

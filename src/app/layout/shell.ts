@@ -2,17 +2,20 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth/auth.service';
 import { SessionService } from '../core/services/auth/session.service';
+import { CampusService } from '../core/services/campus/campus.service';
 import { TenantService } from '../core/services/tenant/tenant.service';
 import { Avatar } from '../shared/avatar';
 import { BrandMark } from '../shared/brand-mark';
 import { Icon } from '../shared/icon';
+import { BrandPanel } from './brand-panel';
+import { CampusSelector } from './campus-selector';
 import { NavList } from './nav-list';
 import { ThemeSwitch } from './theme-switch';
 import { UserMenu } from './user-menu';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, NavList, ThemeSwitch, UserMenu, Avatar, Icon, BrandMark],
+  imports: [RouterOutlet, NavList, ThemeSwitch, UserMenu, Avatar, Icon, BrandMark, BrandPanel, CampusSelector],
   host: { '(document:keydown.escape)': 'closeMenu()' },
   template: `
     <a
@@ -28,7 +31,7 @@ import { UserMenu } from './user-menu';
       >
         <div class="flex items-center gap-3 px-1 md:justify-center lg:justify-start lg:px-2">
           <app-brand-mark />
-          <span class="font-semibold leading-tight md:sr-only lg:not-sr-only">{{ tenant.systemName() }}</span>
+          <span class="font-extrabold leading-tight md:sr-only lg:not-sr-only">{{ tenant.systemName() }}</span>
         </div>
         <app-nav-list [rail]="true" />
         <p class="mt-auto hidden rounded-lg bg-sunken p-3 text-sm text-muted lg:block">
@@ -48,18 +51,25 @@ import { UserMenu } from './user-menu';
           >
             <app-icon name="menu" size="size-6" />
           </button>
-          <p class="font-semibold md:hidden">{{ tenant.systemName() }}</p>
+          <p class="min-w-0 font-semibold leading-tight max-[359px]:hidden md:hidden">{{ tenant.systemName() }}</p>
 
-          <div class="ml-auto flex items-center gap-3">
+          <div class="ml-auto flex shrink-0 items-center gap-3 max-[359px]:gap-1.5">
             <span class="hidden rounded-md bg-sunken px-2.5 py-1 text-xs font-medium text-muted sm:inline lg:hidden">
               Demostración
             </span>
+            <app-campus-selector class="max-md:hidden empty:hidden" fieldId="campus-select-header" />
+            <app-brand-panel />
             <app-theme-switch />
             <app-user-menu />
           </div>
         </header>
 
-        <main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+        @if (campus.readOnlyReason(); as reason) {
+          <p role="status" class="border-b border-line bg-sunken px-(--page-gutter) py-2 text-sm text-muted">{{ reason }}</p>
+        }
+
+        <!-- Sin tope de ancho: cada módulo decide el suyo con page-narrow/default/wide/full (ver styles.css). El margen lateral sale de --page-gutter. -->
+        <main id="main" tabindex="-1" class="w-full flex-1 px-(--page-gutter) py-6 sm:py-8 lg:py-10">
           <router-outlet />
         </main>
       </div>
@@ -88,6 +98,7 @@ import { UserMenu } from './user-menu';
               <app-icon name="close" size="size-6" />
             </button>
           </div>
+          <app-campus-selector class="-mt-4 empty:hidden" fieldId="campus-select-drawer" />
           <app-nav-list (navigated)="closeMenu()" />
           <div class="mt-auto flex flex-col gap-3">
             <p class="rounded-lg bg-sunken p-3 text-sm text-muted">Modo demostración. Los datos que ves son de ejemplo.</p>
@@ -117,6 +128,7 @@ export class Shell {
   private readonly auth = inject(AuthService);
 
   protected readonly tenant = inject(TenantService);
+  protected readonly campus = inject(CampusService);
   protected readonly user = inject(SessionService).user;
   protected readonly menuOpen = signal(false);
 

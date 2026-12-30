@@ -2,7 +2,8 @@
 
 /* Tailwind only emits the classes it finds in the files it scans: also scan the federated remote's sources. */
 @source "../../../what-app/whatsapp-chat-bot-WEB/src";
-@source "../../../repair-driven/repair-driven-WEB/src";
+@source "../../../repair-driven/repair-driven.WEB/src";
+@source "../../../cash/cash.WEB/src";
 /*
  * Design tokens. One accent (muted green), one cool-green neutral family.
  * Radius rule: containers rounded-xl (12px), controls rounded-lg (8px), avatars rounded-xl.
@@ -11,40 +12,117 @@
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --canvas: #f3f6f4;
-  --surface: #fbfcfb;
-  --surface-sunken: #eaf0ed;
-  --line: #d6dfda;
-  --fg: #14201b;
-  --muted: #53635b;
+  --canvas: #f4f5f8;
+  --surface: #ffffff;
+  --surface-sunken: #eef0f4;
+  --line: #e3e6ec;
+  --fg: #101828;
+  --muted: #566174;
+  /* Marca: el color lo decide el negocio (brandCss pisa estos cuatro tokens). */
   --primary: #1f6f50;
   --primary-hover: #185a41;
   --primary-fg: #f4faf7;
   --primary-soft: #dcede5;
-  --danger: #b3261e;
-  --danger-soft: #fbe4e1;
-  --shadow: 0 1px 2px rgb(20 48 36 / 0.06), 0 8px 24px -12px rgb(20 48 36 / 0.18);
+  /* Color secundario del negocio: botones secundarios y bordes (brandCss pisa estos tokens y --line). */
+  --secondary: #53635b;
+  --secondary-hover: #46544d;
+  --secondary-fg: #ffffff;
+  --secondary-soft: #e6ebe8;
+  /* Estado: no cambian con la marca. */
+  --success: #0f7b4a;
+  --success-soft: #dcf5e8;
+  --warning: #955500;
+  --warning-soft: #fdecc8;
+  --info: #1d5fb8;
+  --info-soft: #dce9fb;
+  --danger: #b42318;
+  --danger-soft: #fde4e1;
+  --neutral-soft: #eef0f4;
+  /* Series de gráficos: la primera sigue a la marca; el resto se distingue por luminosidad. */
+  --chart-1: var(--primary);
+  --chart-2: var(--info);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--muted);
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px -12px rgb(16 24 40 / 0.16);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0c1311;
-  --surface: #121b18;
-  --surface-sunken: #0f1714;
-  --line: #25332d;
-  --fg: #e6ede9;
-  --muted: #9db0a7;
+  --canvas: #0d1117;
+  --surface: #151b23;
+  --surface-sunken: #10151c;
+  --line: #263040;
+  --fg: #e8ecf2;
+  --muted: #9aa6b8;
   --primary: #5fc59a;
   --primary-hover: #7ad3ae;
   --primary-fg: #06231a;
   --primary-soft: #173228;
-  --danger: #f2a39d;
+  --secondary: #a3b3ab;
+  --secondary-hover: #bccac3;
+  --secondary-fg: #101828;
+  --secondary-soft: #1d2723;
+  --success: #5fd29a;
+  --success-soft: #12301f;
+  --warning: #f2b560;
+  --warning-soft: #3a2a0e;
+  --info: #8bb8f2;
+  --info-soft: #14263d;
+  --danger: #f4a39b;
   --danger-soft: #3a1512;
+  --neutral-soft: #1c2430;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
+/*
+ * Contrato de ancho de página para TODOS los módulos (Container y remotos).
+ * El <main> del shell solo aporta el margen lateral (--page-gutter); cada pantalla enrutada
+ * elige el ancho de su raíz con una de estas utilidades: page-narrow, page-default, page-wide o page-full.
+ */
+:root {
+  --page-gutter: 1rem;
+  --page-narrow: 48rem;
+  --page-default: 64rem;
+  --page-wide: 80rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page-gutter: 3%;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: 4%;
+  }
+}
+
+@utility page-narrow {
+  width: 100%;
+  max-width: var(--page-narrow);
+  margin-inline: auto;
+}
+
+@utility page-default {
+  width: 100%;
+  max-width: var(--page-default);
+  margin-inline: auto;
+}
+
+@utility page-wide {
+  width: 100%;
+  max-width: var(--page-wide);
+  margin-inline: auto;
+}
+
+@utility page-full {
+  width: 100%;
+}
+
 @theme inline {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -56,8 +134,24 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-secondary-soft: var(--secondary-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --shadow-panel: var(--shadow);
 }
 

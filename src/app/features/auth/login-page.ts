@@ -57,7 +57,7 @@ function failureMessage(error: unknown): string {
             />
             <button
               type="button"
-              class="absolute inset-y-0 right-1 my-auto h-9 rounded-md px-3 text-sm font-medium text-muted transition hover:bg-primary-soft hover:text-fg"
+              class="absolute inset-y-0 right-1 my-auto h-9 rounded-md px-3 max-md:h-11 max-md:min-w-11 text-sm font-medium text-muted transition hover:bg-primary-soft hover:text-fg"
               [attr.aria-pressed]="showPassword()"
               aria-label="Mostrar contraseña"
               (click)="showPassword.set(!showPassword())"

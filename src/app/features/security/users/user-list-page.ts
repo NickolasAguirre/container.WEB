@@ -12,6 +12,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../shared/ui';
 @Component({
   selector: 'app-user-list-page',
   imports: [PageHeader, RouterLink, Icon, ConfirmDialog],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header title="Usuarios" subtitle="Quién puede entrar al sistema, con qué perfiles y con qué opciones propias." />
 
@@ -34,27 +35,27 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../shared/ui';
       <p class="rounded-xl bg-surface p-6 text-muted shadow-panel">Todavía no hay usuarios.</p>
     } @else {
       <div class="overflow-x-auto rounded-xl bg-surface shadow-panel">
-        <table class="w-full text-left">
+        <table class="w-full text-left max-md:block">
           <caption class="sr-only">Usuarios</caption>
-          <thead class="border-b border-line text-sm text-muted">
+          <thead class="border-b border-line text-sm text-muted max-md:sr-only">
             <tr>
               <th scope="col" class="px-4 py-3 font-medium">Correo</th>
               <th scope="col" class="px-4 py-3 font-medium">Estado</th>
               <th scope="col" class="px-4 py-3 text-right font-medium">Acciones</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="max-md:block">
             @for (user of service.users.value(); track user.id) {
-              <tr class="border-b border-line last:border-0">
-                <th scope="row" class="px-4 py-3 font-medium">
+              <tr class="border-b border-line last:border-0 max-md:flex max-md:flex-col max-md:gap-1 max-md:p-4">
+                <th scope="row" class="px-4 py-3 text-left font-medium max-md:px-0 max-md:py-0 max-md:break-all">
                   {{ user.email }}
                   @if (user.id === currentUserId()) {
                     <span class="ml-2 rounded-md bg-sunken px-2 py-0.5 text-xs font-medium text-muted">tú</span>
                   }
                 </th>
-                <td class="px-4 py-3">{{ user.active ? 'Activo' : 'Inactivo' }}</td>
-                <td class="px-4 py-3">
-                  <div class="flex justify-end gap-2">
+                <td class="px-4 py-3 max-md:px-0 max-md:py-0">{{ user.active ? 'Activo' : 'Inactivo' }}</td>
+                <td class="px-4 py-3 max-md:px-0 max-md:pt-2 max-md:pb-0">
+                  <div class="flex justify-end gap-2 max-md:justify-start">
                     <a [routerLink]="[user.id]" [class]="secondary" [attr.aria-label]="'Editar ' + user.email">
                       <app-icon name="pencil" /> Editar
                     </a>

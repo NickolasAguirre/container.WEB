@@ -5,6 +5,7 @@ import { PageHeader } from '../shared/page-header';
 @Component({
   selector: 'app-not-found-page',
   imports: [RouterLink, PageHeader],
+  host: { class: 'page-default block' },
   template: `
     <app-page-header title="No encontramos esa página" subtitle="La dirección no existe o fue movida." />
     <a

@@ -1,7 +1,7 @@
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 const LIGHT_FG = '#ffffff';
-const DARK_FG = '#06231a';
+const DARK_FG = '#101828';
 
 export function isHexColor(value: unknown): value is string {
   return typeof value === 'string' && HEX_COLOR.test(value);
@@ -31,7 +31,7 @@ export function readableOn(background: string): string {
  * In the dark theme the color is lightened so it keeps its contrast on the dark surfaces.
  * Returns an empty string when the color is not a `#RRGGBB` value, so nothing untrusted reaches the stylesheet.
  */
-export function brandCss(primary: string): string {
+export function brandCss(primary: string, secondary?: string): string {
   if (!isHexColor(primary)) return '';
   const light = primary.toLowerCase();
   const dark = `color-mix(in srgb, ${light} 65%, white)`;
@@ -47,6 +47,35 @@ export function brandCss(primary: string): string {
   --primary-hover: color-mix(in srgb, ${light} 45%, white);
   --primary-fg: ${DARK_FG};
   --primary-soft: color-mix(in srgb, ${light} 22%, var(--surface));
+}${secondaryCss(secondary)}`;
+}
+
+/** Neutral line colors of each theme (`--line` in styles.css): the secondary color tints them, so borders follow the brand. */
+const LINE_LIGHT = '#e3e6ec';
+const LINE_DARK = '#263040';
+
+/**
+ * CSS for the secondary color: tokens for secondary buttons and highlights, and the border color (`--line`) tinted with it.
+ * Empty when the color is missing or not `#RRGGBB`.
+ */
+function secondaryCss(secondary: string | undefined): string {
+  if (secondary === undefined || !isHexColor(secondary)) return '';
+  const light = secondary.toLowerCase();
+  const dark = `color-mix(in srgb, ${light} 65%, white)`;
+  return `
+:root, :root[data-theme='light'] {
+  --secondary: ${light};
+  --secondary-hover: color-mix(in srgb, ${light} 85%, black);
+  --secondary-fg: ${readableOn(light)};
+  --secondary-soft: color-mix(in srgb, ${light} 14%, var(--surface));
+  --line: color-mix(in srgb, ${light} 28%, ${LINE_LIGHT});
+}
+:root[data-theme='dark'] {
+  --secondary: ${dark};
+  --secondary-hover: color-mix(in srgb, ${light} 45%, white);
+  --secondary-fg: ${DARK_FG};
+  --secondary-soft: color-mix(in srgb, ${light} 22%, var(--surface));
+  --line: color-mix(in srgb, ${light} 35%, ${LINE_DARK});
 }`;
 }
 
